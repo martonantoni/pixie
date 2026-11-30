@@ -89,6 +89,7 @@ private:
     void updateUsedTextures(cPixieWindow& window);
     void UpdateRenderTargetState();
     void updateRenderState(cRenderState& renderState, const cSpriteRenderInfo& renderInfo);
+    static bool compareTextureBindings(const cTextureBindings& a, const cTextureBindings& b);
     static void Rotate(cFloatPoint &Point, cFloatPoint Center, float s, float c);
 
 protected:

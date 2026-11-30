@@ -157,6 +157,23 @@ void cSpriteRenderer::Rotate(cFloatPoint &Point, cFloatPoint Center, float s, fl
     Point += Center;
 }
 
+bool cSpriteRenderer::compareTextureBindings(const cTextureBindings& a, const cTextureBindings& b)
+{
+// we need to compare the shader resource views, because of atlas textures (same resource, but different texture objs)
+    if (a.mBindings.size() != b.mBindings.size())
+        return false;
+// both of these are sorted by slot index, so we can compare them in order
+    for (auto&& [aBinding, bBinding] : std::views::zip(a.mBindings, b.mBindings))
+    {
+        if (aBinding.first != bBinding.first)
+            return false;
+        if (aBinding.second->shaderResourceView() != bBinding.second->shaderResourceView())
+            return false;
+    }
+    return true;
+}
+
+
 void cSpriteRenderer::updateRenderState(cRenderState& renderState, const cSpriteRenderInfo& renderInfo)
 {
     if(renderInfo.mBlendingMode != renderState.LastBlendingMode)
@@ -166,9 +183,7 @@ void cSpriteRenderer::updateRenderState(cRenderState& renderState, const cSprite
         renderState.LastBlendingMode = renderInfo.mBlendingMode;
         UpdateBlending(renderState.LastBlendingMode);
     }
-    ID3D11PixelShader* pixelShader = renderInfo.mShader
-        ? renderInfo.mShader->shader()
-        : mDefaultPixelShader->shader();
+    ID3D11PixelShader* pixelShader = renderInfo.mShader ? renderInfo.mShader->shader() : mDefaultPixelShader->shader();
     if(pixelShader != renderState.PixelShader)
     {
         ++renderState.StateChangeCount;
@@ -176,7 +191,7 @@ void cSpriteRenderer::updateRenderState(cRenderState& renderState, const cSprite
         renderState.PixelShader = pixelShader;
         mDeviceContext->PSSetShader(renderState.PixelShader, nullptr, 0);
     }
-    if (*renderInfo.mTextureBindings != renderState.mTextureBindings)
+    if (!compareTextureBindings(*renderInfo.mTextureBindings, renderState.mTextureBindings))
     {
         ++renderState.TextureChangeCount;
         flushBuffer(renderState.batchVertices,
