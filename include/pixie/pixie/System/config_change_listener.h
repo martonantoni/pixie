@@ -15,5 +15,5 @@ public:
             });
 #endif
     }
-    void setup(std::function<void()> callback) { mCallback = std::move(callback); }
+    const auto& setup(std::function<void()> callback) { mCallback = std::move(callback); return mCallback; }
 };
