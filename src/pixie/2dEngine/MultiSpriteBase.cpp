@@ -168,3 +168,31 @@ void cRectBorderMultiSprite::ArrangeSprites()
 	mSprites[spriteIndexes.left]->SetRect(cRect{ rect.left(), rect.top(), mBorderWidth, rect.height() });
 	mSprites[spriteIndexes.right]->SetRect(cRect{ rect.right() - mBorderWidth, rect.top(), mBorderWidth, rect.height() });
 }
+
+tIntrusivePtr<cPixieObjectAnimator> blendShaderParam(
+	cMultiSprite& sprite, std::string_view paramID, float targetValue, int blendTime)
+{
+	int paramIndex = -1;
+	for (auto&& shader : sprite.shaders())
+	{
+		int pi = shader->parameterIndex(paramID);
+		if (paramIndex == -1)
+		{
+			paramIndex = pi;
+		}
+		else if (paramIndex != pi)
+		{
+			MainLog->Log("Warning: Parameter '{}' has different indices in different shaders of the multi-sprite, using the first index.", paramID);
+		}
+	}
+	if (paramIndex == -1)
+	{
+		MainLog->Log("Warning: Parameter '{}' not found in any shader of the multi-sprite.", paramID);
+		return nullptr;
+	}
+	return cGeneralPixieObjectBlender::BlendObject(
+		sprite,
+		cPixieObject::cPropertyValues(targetValue),
+		cPixieObject::Property_ShaderParam0 << paramIndex,
+		blendTime);
+}
