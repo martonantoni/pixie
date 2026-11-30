@@ -11,9 +11,30 @@ public:
     tProxy(OWNER& owner) : mOwner(owner) {}
     tProxy(const tProxy&) = delete;
     tProxy(tProxy&&) = delete;
-    tProxy& operator=(const tProxy&) = delete;
-    tProxy& operator=(tProxy&&) = delete;
+    tProxy& operator=(const tProxy& other)
+    {
+        setter(mOwner, other.value());
+        return *this;
+    }
+    template<class T> requires requires(const T& v) { static_cast<VALUE_TYPE>(v); }
+    tProxy& operator=(const T& value)
+    {
+        setter(mOwner, static_cast<VALUE_TYPE>(value));
+        return *this;
+    }
+    tProxy& operator=(tProxy&& other)
+    {
+        setter(mOwner, other.value());
+        return *this;
+    }
+    template<class T> requires requires(T&& v) { static_cast<VALUE_TYPE>(v); }
+    tProxy& operator=(const T& value)
+    {
+        setter(mOwner, static_cast<VALUE_TYPE>(value));
+        return *this;
+    }
     operator VALUE_TYPE() const { return getter(mOwner); }
+    VALUE_TYPE value() const { return getter(mOwner); }
     tProxy& operator=(const VALUE_TYPE& value)  { setter(mOwner, value);                  return *this; }
     tProxy& operator+=(const VALUE_TYPE& value) { setter(mOwner, getter(mOwner) + value); return *this; }
     tProxy& operator-=(const VALUE_TYPE& value) { setter(mOwner, getter(mOwner) - value); return *this; }
