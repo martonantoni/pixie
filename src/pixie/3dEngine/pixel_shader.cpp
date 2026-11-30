@@ -419,7 +419,7 @@ int cPixelShader::cMetaData::parameterIndex(std::string_view name) const
     auto it = std::find(mParameterNames.begin(), mParameterNames.end(), name);
     if (it == mParameterNames.end())
     {
-        throw std::runtime_error(std::format("Parameter name '{}' not found in pixel shader", name));
+        return -1; // not found
     }
     return static_cast<int>(std::distance(mParameterNames.begin(), it));
 }
@@ -429,7 +429,7 @@ int cPixelShader::cMetaData::textureSlotIndex(std::string_view name) const
     auto it = mTextureSlotNames.find(std::string(name));
     if (it == mTextureSlotNames.end())
     {
-        throw std::runtime_error(std::format("Texture slot name '{}' not found in pixel shader", name));
+        return -1; // not found
     }
     return it->second;
 }

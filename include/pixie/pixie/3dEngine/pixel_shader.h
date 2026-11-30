@@ -54,8 +54,8 @@ public:
         return mShader != nullptr;
     }
 
-    int parameterIndex(std::string_view name) const; // throws if not found
-    int textureSlotIndex(std::string_view name) const; // throws if not found
+    int parameterIndex(std::string_view name) const; // returns -1 if not found
+    int textureSlotIndex(std::string_view name) const; // returns -1 if not found
     tIntrusivePtr<cTexture> dataTexture(cVariableKey key) const;
     const cConfig& config() const { return *mMetaData.mConfig; }
     cTextureBindings defaultTextureBindings() const;

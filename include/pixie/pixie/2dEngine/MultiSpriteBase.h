@@ -29,13 +29,16 @@ public:
 	{
 		return mSprites | std::views::transform([](auto& sprite) { return sprite->getShader(); });
 	}
+    auto sprites()
+    {
+        return mSprites | std::views::transform([](auto& sprite) { return sprite.get(); });
+    }
 };
 
 using cMultiSpriteBase = tMultiSpriteBase<cSpriteBase>;
 using cMultiSprite = tMultiSpriteBase<cSprite>;
 
-tIntrusivePtr<cPixieObjectAnimator> blendShaderParam(
-	cMultiSprite& sprite, std::string_view paramID, float targetValue, int blendTime);
+void blendShaderParam(cMultiSprite& sprite, std::string_view paramID, float targetValue, int blendTime);
 
 USE_DROP_INSTEAD_DELETE_PARENT(cMultiSpriteBase, cSpriteBase);
 USE_DROP_INSTEAD_DELETE_PARENT(cMultiSprite, cSprite);
