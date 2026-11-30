@@ -74,3 +74,17 @@ cMultiSprite_Scripted::cMultiSprite_Scripted(const std::string& mainShader)
 #endif
 }
 
+std::shared_ptr<cConfig> cMultiSprite_Scripted::config() const
+{
+    if (mShaderScript && mShaderScript->mMetaData.has("config"))
+    {
+        auto configObj = mShaderScript->mMetaData.get("config");
+        if (configObj.isFunction())
+        {
+            return Pixie::toConfig(configObj.call<cLuaObject>());
+        }
+        return Pixie::toConfig(configObj);
+    }
+    return cConfig::createEmpty();
+}
+

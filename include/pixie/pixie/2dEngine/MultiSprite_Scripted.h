@@ -19,6 +19,7 @@ protected:
 	virtual ~cMultiSprite_Scripted() = default;
 public:
 	cMultiSprite_Scripted(const std::string& mainShader);
+	std::shared_ptr<cConfig> config() const;
 };
 
 USE_DROP_INSTEAD_DELETE_PARENT(cMultiSprite_Scripted, cMultiSprite)

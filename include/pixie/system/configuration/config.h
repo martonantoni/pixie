@@ -41,6 +41,7 @@ public:
     std::shared_ptr<cConfig> getSubConfig(const std::string& keyPath) const { return get<std::shared_ptr<cConfig>>(keyPath); }
     std::shared_ptr<cConfig> getSubOrEmptyConfig(const std::string& keyPath) const { return get<std::shared_ptr<cConfig>>(keyPath, std::make_shared<cConfig>()); }
     std::shared_ptr<cConfig> createSubConfig(const std::string& key);
+    static std::shared_ptr<cConfig> createEmpty() { return std::make_shared<cConfig>(); }
     bool isArray() const;
     template<class Visitor> void visit(Visitor&& visitor) const;
         // Visitor signature:
