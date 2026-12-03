@@ -35,6 +35,12 @@ void cSprite::SetBlendingMode(cSpriteRenderInfo::eBlendingMode BlendingFlags)
 
 cSpriteRenderInfo cSprite::GetRenderInfo() const
 {
+#ifdef _DEBUG
+    if (mShader)
+    {
+        const_cast<cSprite*>(this)->checkShaderRevision(mShader->revision());
+    }
+#endif
     cSpriteRenderInfo renderInfo;
 	renderInfo.mColor = mColor;
 	renderInfo.mRotation = GetRotation();
@@ -146,16 +152,23 @@ void cSprite::setShader(std::shared_ptr<cPixelShader> Shader)
 	if (mShader == Shader)
 		return;
 	mShader = Shader;
+#ifdef _DEBUG
+	mLastKnownShaderRevision = mShader->revision();
+#endif
 	PropertiesChanged(Property_Shader);
 	mTextureBindings.merge(mShader->defaultTextureBindings());
-#ifdef _DEBUG
-		mShaderReloadedListenerID = theMessageCenter.listen("pixie.shaders_reloaded",
-			[this]() mutable
-			{
-				mTextureBindings.merge(mShader->defaultTextureBindings());
-			});
-#endif
 }
+
+#ifdef _DEBUG
+void cSprite::checkShaderRevision(int shaderRevision)
+{
+    if (shaderRevision != mLastKnownShaderRevision)
+    {
+        mLastKnownShaderRevision = shaderRevision;
+        mTextureBindings.merge(mShader->defaultTextureBindings());
+    }
+}
+#endif
 
 void cSprite::setShader(const std::string& shaderId)
 {

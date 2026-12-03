@@ -8,9 +8,12 @@ protected:
 	std::shared_ptr<cPixelShader> mShader;
 	float mShaderParameters[4] = { 0, 0, 0, 0 };
 	cSpriteRenderInfo::eBlendingMode mBlendingMode=cSpriteRenderInfo::Blend_Normal;
-    cRegisteredID mShaderReloadedListenerID;
 	virtual ~cSprite()=default; // protected. use Drop
 	std::bitset<4> retrieveTexturesFromShader();
+#ifdef _DEBUG
+	int mLastKnownShaderRevision = -1;
+	void checkShaderRevision(int shaderRevision);
+#endif
 public:
 	cSprite()=default; 
 	void SetBlendingMode(cSpriteRenderInfo::eBlendingMode BlendingMode);

@@ -272,7 +272,6 @@ void cSpriteRenderer::renderSprites(cPixieWindow& window, cRenderState& renderSt
         const cSpriteRenderInfo RenderInfo = sprite->GetRenderInfo();
         if (!RenderInfo.mEnableRender)
             continue;
-
         for (int i = 0; i < 4; ++i)
         {
             textureRects[i].mTop = textureRects[i].mLeft = 0.0f;

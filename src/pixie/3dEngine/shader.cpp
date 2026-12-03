@@ -37,11 +37,14 @@ cShader::~cShader()
 
 ID3DBlob* cShader::compile(std::string_view sourceCode, const std::string& entryPoint, const std::string& target, cIncludeHandler includeHandler)
 {
+    ++mRevision; // overenthusiastic, but it doesn't hurt that much
     if (!includeHandler)
+    {
         includeHandler = [](const std::string& includeFileName) -> std::string_view
-        {
-            return theShaderManager->includeFile(includeFileName).first;
-        };
+            {
+                return theShaderManager->includeFile(includeFileName).first;
+            };
+    }
     cShaderInclude shaderInclude(includeHandler);
 
     ID3DBlob* shader = nullptr;

@@ -24,6 +24,7 @@ public:
 class cShader
 {
     std::string mName;
+    int mRevision = 0;
     class cShaderInclude;
 protected:
     using cIncludeHandler = std::function<std::string_view(const std::string& includeFileName)>;
@@ -39,4 +40,5 @@ protected:
 public:
     virtual ~cShader();
     const std::string& name() const { return mName; }
+    int revision() const { return mRevision; }
 };
