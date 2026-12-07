@@ -64,7 +64,7 @@ public:
 	virtual void OnMouseMove(cPoint screenCoords, bool isInside) {}
 	virtual void OnLeftButtonDown(cPoint screenCoords, bool isInside) {}
 	virtual void OnLeftButtonUp(cPoint screenCoords, bool isInside) {}
-	virtual void OnLeftButtonDoubleClick(cPoint screenCoords, bool isInside) {}
+	virtual void OnLeftButtonDoubleClick(cPoint screenCoords, bool isInside) { OnLeftButtonDown(screenCoords, isInside); }
 	virtual void OnRightButtonDown(cPoint screenCoords, bool isInside) {}
 	virtual void OnRightButtonUp(cPoint screenCoords, bool isInside) {}
 	virtual void OnMouseWheel(cPoint screenCoords, double delta, bool isInside) {}

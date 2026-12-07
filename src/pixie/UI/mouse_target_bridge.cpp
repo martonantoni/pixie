@@ -37,8 +37,10 @@ void cMouseTargetBridge::OnLeftButtonUp(cPoint screenCoords, bool isInside)
 
 void cMouseTargetBridge::OnLeftButtonDoubleClick(cPoint screenCoords, bool isInside)
 {
-	if(mCallbacks.mOnLeftButtonDoubleClick)
-		mCallbacks.mOnLeftButtonDoubleClick(screenCoords, isInside);
+    if (mCallbacks.mOnLeftButtonDoubleClick)
+        mCallbacks.mOnLeftButtonDoubleClick(screenCoords, isInside);
+    else
+        cMouseTarget::OnLeftButtonDoubleClick(screenCoords, isInside);
 }
 
 void cMouseTargetBridge::OnRightButtonDown(cPoint screenCoords, bool isInside)
