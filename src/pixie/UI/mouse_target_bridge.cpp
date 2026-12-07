@@ -9,7 +9,9 @@ void cMouseTargetBridge::init(const cInitData &initData)
 
 void cMouseTargetBridge::OnMouseMove(cPoint screenCoords, bool isInside)
 {
-	if(isInside==mWasLastMoveInside)
+    if (mCallbacks.mOnMouseMove)
+        mCallbacks.mOnMouseMove(screenCoords, isInside);
+    if(isInside==mWasLastMoveInside)
 		return;
 	mWasLastMoveInside=isInside;
 	if(mCallbacks.mOnMouseMove)
@@ -49,6 +51,17 @@ void cMouseTargetBridge::OnRightButtonUp(cPoint screenCoords, bool isInside)
 {
 	if(mCallbacks.mOnRightButtonUp)
 		mCallbacks.mOnRightButtonUp(screenCoords, isInside);
+}
+
+std::unique_ptr<cMouseTargetBridge> cMouseTargetBridge::createOverRect(const cRect& rect, cPixieWindow& window, const cMouseCallbacks& callbacks)
+{
+    cMouseTargetBridge::cInitData initData;
+    initData.mParentWindow = &window;
+    initData.mPlacement = rect;
+    initData.mCallbacks = callbacks;
+    auto target = std::make_unique<cMouseTargetBridge>();
+    target->init(initData);
+    return target;
 }
 
 std::unique_ptr<cMouseTargetBridge> cMouseTargetBridge::createOverWindow(cPixieWindow& window, const cMouseCallbacks& callbacks)
