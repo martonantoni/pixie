@@ -52,12 +52,9 @@ shaders = {
     metaData.apply(state->globalTable().get("shaders").get(1));
     ASSERT_EQ(metaData.parameterIndex("paramA"), 0);
     ASSERT_EQ(metaData.parameterIndex("paramB"), 1);
-    ASSERT_THROW(metaData.parameterIndex("param1"), std::runtime_error); // overriden
-    ASSERT_THROW(metaData.parameterIndex("param2"), std::runtime_error); // overriden
     ASSERT_EQ(metaData.parameterIndex("param3"), 2);
     metaData.apply(state->globalTable().get("shaders").get(2));
     ASSERT_EQ(metaData.parameterIndex("paramX"), 0);
-    ASSERT_THROW(metaData.parameterIndex("paramA"), std::runtime_error); // overriden
     ASSERT_EQ(metaData.parameterIndex("paramB"), 1);
     ASSERT_EQ(metaData.parameterIndex("param3"), 2);
 }

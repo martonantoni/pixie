@@ -120,6 +120,8 @@ void cLog::WriteOutActiveChunk()
 
 void cLog::logText(const char *text, int length)
 {
+	if (!this)
+        return; // in many of the tests, theMainLog is not initialized, so we need to avoid logging in that case
 	cMutexGuard Guard(Mutex,mFlags & Flags::USE_MUTEX);
 
 	int WrittenLength,Offset;
