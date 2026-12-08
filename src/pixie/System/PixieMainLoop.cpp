@@ -24,7 +24,7 @@ void cPixieMainLoop::mainLoop()
         return;
 
     theLogicServer.Tick();
-
+    theDeferredUpdateManager.processUpdates();
     theRenderers.Call();
 
     thePixieDesktop.render();

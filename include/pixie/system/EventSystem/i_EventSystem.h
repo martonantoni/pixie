@@ -8,3 +8,5 @@
 
 #include "messaging_helpers.h"
 #include "messaging.h"
+
+#include "deferred_update.h"
