@@ -57,7 +57,7 @@ ID3DBlob* cShader::compile(std::string_view sourceCode, const std::string& entry
         &shaderInclude,
         entryPoint.c_str(),
         target.c_str(),
-        0,
+        D3DCOMPILE_OPTIMIZATION_LEVEL3,
         0,
         &shader,
         &errors);
