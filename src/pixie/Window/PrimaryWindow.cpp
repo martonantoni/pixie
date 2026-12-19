@@ -25,13 +25,21 @@ cWindowsMessageResult cPrimaryWindow::WindowProc(UINT uMsg, WPARAM wParam, LPARA
 		}
 	}
 	// exit hack:
-	if (uMsg == WM_DESTROY)
-	{
+    switch (uMsg)
+    {
+    case WM_DESTROY:
+    {
         mNCTestID.Unregister();
-		MainLog->Flush();
-		g_IsExitActive = true;
-		exit(0);
-	}
+        MainLog->Flush();
+        g_IsExitActive = true;
+        exit(0);
+    }
+    case WM_GETDPISCALEDSIZE:
+    {
+        // Without this when dragging the window between monitors with different DPI settings, the window will be resized to a smaller size than expected.
+        return cWindowsMessageResult{ TRUE };
+    }
+    }
 	return cWindowsMessageResult();
 }
 
@@ -94,6 +102,21 @@ cPrimaryWindow::cPrimaryWindow()
 
     if(borderless)
         mNCTestID = AddMessageHandler(WM_NCHITTEST, [this](WPARAM wParam, LPARAM lParam) { return OnNCHitTest(wParam, lParam); });
+
+
+    const auto context = GetWindowDpiAwarenessContext(mWindowHandle);
+
+    OutputDebugStringA(
+        AreDpiAwarenessContextsEqual(
+            context, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+        ? "DPI: Per Monitor V2\n"
+        : AreDpiAwarenessContextsEqual(
+            context, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE)
+        ? "DPI: Per Monitor V1\n"
+        : AreDpiAwarenessContextsEqual(
+            context, DPI_AWARENESS_CONTEXT_SYSTEM_AWARE)
+        ? "DPI: System Aware\n"
+        : "DPI: Unaware or other\n");
 }
 
 cRegisteredID cPrimaryWindow::AddMessageHandler(UINT Message, const cMessageHandler& MessageHandler)

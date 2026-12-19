@@ -70,6 +70,7 @@ void registerGlobalPixieLuaFunctions(cLuaObject globalTable)
 
 void InitPixieSystem()
 {
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 	cPrimaryWindow::get();
 	theColorServer.Init();
 	cDevice::Get();
