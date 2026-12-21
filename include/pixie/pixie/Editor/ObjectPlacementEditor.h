@@ -45,9 +45,9 @@ private:
 	void ObjectRemoved(cPixieObject *Sprite);
 	void MoveObject(cPoint Offset);
 	void ChangeObjectSize(cPoint Offset);
-	void OnMouseMove(const cEvent &Event);
-	void OnLeftButtonDown(const cEvent &Event);
-	void OnLeftButtonUp(const cEvent &Event);
+	void OnMouseMove(const cMouseEventData& event);
+	void OnLeftButtonDown(const cMouseEventData& event);
+	void OnLeftButtonUp(const cMouseEventData& event);
 	void SetSizeAsTexture();
 	void ResetSelection();
 	void DisplayHelp();

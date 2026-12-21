@@ -70,13 +70,12 @@ void cObjectPlacementEditor::RegisterListeners()
 	mListeningIDs.emplace_back(KeyboardServer.GetDispatcher(cKeyboardServer::Keyboard_KeyDown_F7)->RegisterListener([this](auto &Event)
 	{ Deactivate(); }));
 
-	auto &MouseServer=cMouseServer::Get();
-	mListeningIDs.push_back(MouseServer.GetDispatcher(cMouseServer::Event_Move)->
-		RegisterListener([this](const auto &Event) { OnMouseMove(Event); }));
-	mListeningIDs.push_back(MouseServer.GetDispatcher(cMouseServer::Event_LeftButtonDown)->
-		RegisterListener([this](const auto &Event) { OnLeftButtonDown(Event); }));
-	mListeningIDs.push_back(MouseServer.GetDispatcher(cMouseServer::Event_LeftButtonUp)->
-		RegisterListener([this](const auto &Event) { OnLeftButtonUp(Event); }));
+	mListeningIDs.push_back(theMessageCenter.listen<cMessageCenter::NoFiltering>("pixie.mouse.move",
+		[this](const cMouseEventData& event) { OnMouseMove(event); }));
+	mListeningIDs.push_back(theMessageCenter.listen<cMessageCenter::NoFiltering>("pixie.mouse.left_button_down",
+		[this](const cMouseEventData& event) { OnLeftButtonDown(event); }));
+	mListeningIDs.push_back(theMessageCenter.listen<cMessageCenter::NoFiltering>("pixie.mouse.left_button_up",
+		[this](const cMouseEventData& event) { OnLeftButtonUp(event); }));
 }
 
 bool cObjectPlacementEditor::IsActive() const
@@ -274,9 +273,9 @@ void cObjectPlacementEditor::ResetHover()
 	mHoverObjectBorder.reset();
 }
 
-void cObjectPlacementEditor::OnMouseMove(const cEvent& event)
+void cObjectPlacementEditor::OnMouseMove(const cMouseEventData& event)
 {
-    cPoint screenCoordinates = cMouseServer::point(event);
+    cPoint screenCoordinates = event.mPosition;
     switch (mDragType)
     {
     case eDragType::None:
@@ -307,9 +306,9 @@ cObjectPlacementEditor::cObjectData *cObjectPlacementEditor::FindObject(cPoint S
 	return FoundObjectData?FoundObjectData->get():nullptr;
 }
 
-void cObjectPlacementEditor::OnLeftButtonDown(const cEvent& event)
+void cObjectPlacementEditor::OnLeftButtonDown(const cMouseEventData& event)
 {
-    cPoint screenCoordinates = cMouseServer::point(event);
+    cPoint screenCoordinates = event.mPosition;
 	if(!mEditorArea.isPointInside(screenCoordinates))
 		return;
 	mSelectedObjectBorder.reset();
@@ -346,10 +345,10 @@ void cObjectPlacementEditor::SetSelectedObject(cPixieObject *Object)
 	mEventDispatchers[Event_SelectionChanged]->PostEvent();
 }
 
-void cObjectPlacementEditor::OnLeftButtonUp(const cEvent& event)
+void cObjectPlacementEditor::OnLeftButtonUp(const cMouseEventData& event)
 {
 	mDragType=eDragType::None;
-    cPoint screenCoordinates = cMouseServer::point(event);
+    cPoint screenCoordinates = event.mPosition;
 	if(!mEditorArea.isPointInside(screenCoordinates))
 		return;
 	auto ObjectData=FindObject(screenCoordinates);

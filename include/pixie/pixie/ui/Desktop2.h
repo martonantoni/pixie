@@ -10,6 +10,8 @@ class cPixieDesktop: public cRootWindow
     std::unique_ptr<cGlowPostProcessor> mGlowPostProcessor;
     eDisplayMode mDisplayMode = eDisplayMode::Glow;
 	cPixieWindow mTopLayer;
+	// Keep the message center alive until the global desktop's listeners are destroyed.
+	std::shared_ptr<cMessageCenter> mMouseMessageCenter;
 	cRegisteredIDList mMouseEventListeners;
 	tRegisteredObjects<cMouseTarget *> mMouseTrackers;
 	cMouseTarget *mLastMoveTarget=nullptr;
@@ -17,8 +19,8 @@ class cPixieDesktop: public cRootWindow
 	bool mMouseEventShiftState = false;
 	bool mMouseEventCtrlState = false;
 	bool mMouseEventAltState = false;
-	void handleMouseEvent(const cEvent &Event, void (cMouseTarget::*MouseEventHandlerFunction)(cPoint Point, bool IsInside));
-	void handleMouseWheel(const cEvent& event);
+	void handleMouseEvent(const cMouseEventData& event, void (cMouseTarget::*MouseEventHandlerFunction)(cPoint Point, bool IsInside));
+	void handleMouseWheel(const cMouseEventData& event);
 public:
 	typedef tPixieSimpleInitData<cPixieWindow> cInitData;
 	void Init(const cInitData &InitData);

@@ -32,29 +32,30 @@ void cPixieDesktop::Init(const cInitData &InitData)
 	TopLayerInit.mFlags=Flag_ClickThrough;
 	mTopLayer.Init(TopLayerInit);
 
-	cMouseServer &MouseServer=cMouseServer::Get();
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_Move)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnMouseMove); }));
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_LeftButtonDown)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonDown); }));
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_LeftButtonUp)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonUp); }));
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_LeftButtonDoubleClick)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonDoubleClick); }));
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_RightButtonDown)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnRightButtonDown); }));
-	mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_RightButtonUp)->
-		RegisterListener([this](const auto &event) { handleMouseEvent(event, &cMouseTarget::OnRightButtonUp); }));
-    mMouseEventListeners.push_back(MouseServer.GetDispatcher(cMouseServer::Event_Wheel)->
-        RegisterListener([this](const auto& event) { handleMouseWheel(event); }));
+	cMouseServer::Get();
+	mMouseMessageCenter = theMessageCenter.shared_from_this();
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.move",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnMouseMove); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.left_button_down",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonDown); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.left_button_up",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonUp); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.left_button_double_click",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnLeftButtonDoubleClick); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.right_button_down",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnRightButtonDown); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.right_button_up",
+		[this](const cMouseEventData& event) { handleMouseEvent(event, &cMouseTarget::OnRightButtonUp); }));
+	mMouseEventListeners.push_back(mMouseMessageCenter->listen<cMessageCenter::NoFiltering>("pixie.mouse.wheel",
+		[this](const cMouseEventData& event) { handleMouseWheel(event); }));
 }
 
-void cPixieDesktop::handleMouseEvent(const cEvent& event, void (cMouseTarget::*MouseEventHandlerFunction)(cPoint Point, bool IsInside))
+void cPixieDesktop::handleMouseEvent(const cMouseEventData& event, void (cMouseTarget::*MouseEventHandlerFunction)(cPoint Point, bool IsInside))
 {
-	mMouseEventShiftState = cMouseServer::shiftState(event);
-	mMouseEventCtrlState = cMouseServer::ctrlState(event);
-	mMouseEventAltState = cMouseServer::altState(event);
-	cPoint screenCoordinates = cMouseServer::point(event);
+	mMouseEventShiftState = event.mShiftState;
+	mMouseEventCtrlState = event.mCtrlState;
+	mMouseEventAltState = event.mAltState;
+	cPoint screenCoordinates = event.mPosition;
 	auto TargetResult=GetMouseTargetAt(screenCoordinates);
 	cMouseTarget *IgnoredTarget=nullptr;
 	if(MouseEventHandlerFunction==&cMouseTarget::OnMouseMove)
@@ -78,15 +79,14 @@ void cPixieDesktop::handleMouseEvent(const cEvent& event, void (cMouseTarget::*M
 		(TargetResult.mResult->*MouseEventHandlerFunction)(screenCoordinates,true);
 }
 
-void cPixieDesktop::handleMouseWheel(const cEvent& event)
+void cPixieDesktop::handleMouseWheel(const cMouseEventData& event)
 {
-    mMouseEventShiftState = cMouseServer::shiftState(event);
-    mMouseEventCtrlState = cMouseServer::ctrlState(event);
-    cPoint screenCoordinates = cMouseServer::point(event);
-	double wheelDelta = cMouseServer::wheelDelta(event);
-    auto TargetResult = GetMouseTargetAt(screenCoordinates);
+	mMouseEventShiftState = event.mShiftState;
+	mMouseEventCtrlState = event.mCtrlState;
+	mMouseEventAltState = event.mAltState;
+	auto TargetResult = GetMouseTargetAt(event.mPosition);
 	if (TargetResult.mResult)
-		TargetResult.mResult->OnMouseWheel(screenCoordinates, wheelDelta, true);
+		TargetResult.mResult->OnMouseWheel(event.mPosition, event.mWheelDelta, true);
 }
 
 void cPixieDesktop::MouseTargetRemoved(cMouseTarget *MouseTarget)

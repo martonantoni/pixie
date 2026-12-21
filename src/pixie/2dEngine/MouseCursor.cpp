@@ -1,7 +1,8 @@
 #include "StdAfx.h"
 #include "pixie/pixie/i_pixie.h"
 cMouseCursor::cMouseCursor()
-	: mMoveListener("pixie.mouse.move", [this](const auto &Event) {OnMouseMove(Event); })
+	: mMoveListener(theMessageCenter.listen<cMessageCenter::NoFiltering>("pixie.mouse.move",
+		[this](const cMouseEventData& event) { OnMouseMove(event); }))
 {
 	mDefaultCursorTexture=theTextureManager.getTexture("cursor_arrow");
 	mSprite=std::make_unique<cSprite>();
@@ -18,9 +19,9 @@ cMouseCursor::~cMouseCursor()
 {
 }
 
-void cMouseCursor::OnMouseMove(const cEvent& event)
+void cMouseCursor::OnMouseMove(const cMouseEventData& event)
 {
-	mSprite->SetPosition(cMouseServer::point(event));
+	mSprite->SetPosition(event.mPosition);
 }
 
 cWindowsMessageResult cMouseCursor::OnSetCursor(WPARAM wParam,LPARAM lParam)

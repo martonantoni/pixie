@@ -5,7 +5,6 @@ namespace PixieEvents
 	enum
 	{
 		MouseTarget_First = 100,
-		MouseServer_First = 200,
 		DialogItem_First  = 300, 
 		Window_First      = 400,
 		PushButton_First  = 1000,
