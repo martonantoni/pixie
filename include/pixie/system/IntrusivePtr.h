@@ -1,5 +1,10 @@
 #pragma once
 
+#include <atomic>
+#include <concepts>
+#include <cstddef>
+#include <utility>
+
 class cIntrusiveRefCount
 {
 	mutable unsigned int mReferenceCounter=0;
@@ -57,10 +62,12 @@ public:
 	tIntrusivePtr(std::nullptr_t) {}
 	explicit tIntrusivePtr(T *Object): mObject(Object) { if(Object) Object->Ref(); }
 
-	                  tIntrusivePtr(const tIntrusivePtr<T> &Src): mObject(Src.mObject) { if(mObject) mObject->Ref(); }
-	template<class U> tIntrusivePtr(const tIntrusivePtr<U> &Src): mObject(Src.mObject) { if(mObject) mObject->Ref(); }
-	                  tIntrusivePtr(tIntrusivePtr<T> &&Src):      mObject(Src.mObject) { Src.mObject=nullptr; }
-	template<class U> tIntrusivePtr(tIntrusivePtr<U> &&Src):      mObject(Src.mObject) { Src.mObject=nullptr; }
+	tIntrusivePtr(const tIntrusivePtr<T> &Src): mObject(Src.mObject) { if(mObject) mObject->Ref(); }
+	template<class U> requires std::convertible_to<U*, T*>
+	tIntrusivePtr(const tIntrusivePtr<U> &Src): mObject(Src.mObject) { if(mObject) mObject->Ref(); }
+	tIntrusivePtr(tIntrusivePtr<T> &&Src): mObject(Src.mObject) { Src.mObject=nullptr; }
+	template<class U> requires std::convertible_to<U*, T*>
+	tIntrusivePtr(tIntrusivePtr<U> &&Src): mObject(Src.mObject) { Src.mObject=nullptr; }
 
 	~tIntrusivePtr() { if(mObject) mObject->Unref(); }
 	static tIntrusivePtr<T> CreateWithoutAddingRef(T *Object)
@@ -69,7 +76,7 @@ public:
 		Ptr.mObject=Object;
 		return Ptr;
 	}
-	template<class U>
+	template<class U> requires std::convertible_to<U*, T*>
 	void reset(U *Object)
 	{
 		if(Object==mObject)
@@ -92,7 +99,7 @@ public:
 	T *get() const { return mObject; }
 	T *operator->() const { return mObject; }
 	T &operator*() const { return *mObject; }
-	template<class U>
+	template<class U> requires std::convertible_to<U*, T*>
 	tIntrusivePtr<T> &operator=(const tIntrusivePtr<U> &Src)
 	{
 		reset(Src.mObject);
@@ -105,24 +112,18 @@ public:
 	}
 	tIntrusivePtr<T> &operator=(tIntrusivePtr<T> &&Src)
 	{
-		if(mObject==Src.mObject)
+		if(this==&Src)
 			return *this;
-		if(mObject)
-			mObject->Unref();
-		mObject=Src.mObject;
-		Src.mObject=nullptr;
+		auto *old=mObject;
+		mObject=std::exchange(Src.mObject, nullptr);
+		if(old)
+			old->Unref();
 		return *this;
 	}
-	template<class U>
+	template<class U> requires std::convertible_to<U*, T*>
 	tIntrusivePtr<T> &operator=(tIntrusivePtr<U> &&Src)
 	{
-		if(mObject==Src.mObject)
-			return *this;
-		if(mObject)
-			mObject->Unref();
-		mObject=Src.mObject;
-		Src.mObject=nullptr;
-		return *this;
+		return *this=tIntrusivePtr<T>(std::move(Src));
 	}
 	bool operator!() const { return mObject==nullptr; }
 	explicit operator bool() const { return mObject!=nullptr; }
