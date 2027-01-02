@@ -7,6 +7,9 @@
 #include <ranges>
 #include <algorithm>
 #include <numeric>
+#include <charconv>
+#include <stdexcept>
+#include <system_error>
 
 using cIntVector = std::vector<int>;
 
@@ -147,39 +150,30 @@ template<cStringVectorSupportedStoredTypes StoredType>
 cIntVector tStringVector<StoredType>::toIntVector() const
 {
     cIntVector intVector;
-    intVector.resize(this->size());
-    for (auto&& [idx, s] : std::views::enumerate(*this))
+    intVector.reserve(this->size());
+
+    for (StoredType s : *this)
     {
-        if constexpr (std::is_same_v<StoredType, std::string>)
+        trim(s);
+
+        if (s.empty())
         {
-            intVector[idx] = std::stoi(s);
+            intVector.push_back(0);
+            continue;
         }
-        else
-        {
-            intVector[idx] = 0;
-            std::string_view sv(s);
-            trim(sv);
-            if (sv.empty())
-                continue;
-            int isNegative = sv[0] == '-';
-            if (isNegative)
-                sv.remove_prefix(1);
-            if (sv.empty())
-                continue;
-            if (sv[0] < '0' || sv[0] > '9')
-                throw std::runtime_error("Invalid number format");
-            for (auto c : sv)
-            {
-                if (c < '0' || c > '9')
-                {
-                    break;
-                }
-                intVector[idx] = intVector[idx] * 10 + c - '0';
-            }
-            if (isNegative)
-                intVector[idx] = -intVector[idx];
-        }
+
+        int value = 0;
+        const auto parsed = std::from_chars(s.data(), s.data() + s.size(), value);
+
+        if (parsed.ec == std::errc::result_out_of_range)
+            throw std::out_of_range("Integer value out of range");
+        if (parsed.ec != std::errc{})
+            throw std::invalid_argument("Invalid number format");
+
+        // parsed.ptr is intentionally not checked: trailing junk is ignored.
+        intVector.push_back(value);
     }
+
     return intVector;
 }
 

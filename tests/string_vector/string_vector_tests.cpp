@@ -441,6 +441,25 @@ TEST(storing_string_views, toIntVector)
     }
 }
 
+TEST(storing_string, toIntVector_ignores_trailing_junk)
+{
+    cStringVector tested("2AAA, 3.5, -4foo", ",", true);
+    const cIntVector expected = { 2, 3, -4 };
+    EXPECT_EQ(tested.toIntVector(), expected);
+}
+
+TEST(storing_string, toIntVector_rejects_invalid_input)
+{
+    cStringVector tested("1, invalid", ",", true);
+    EXPECT_THROW(tested.toIntVector(), std::invalid_argument);
+}
+
+TEST(storing_string_views, toIntVector_rejects_overflow)
+{
+    cStringViewVector tested("999999999999999999999999", ",", true);
+    EXPECT_THROW(tested.toIntVector(), std::out_of_range);
+}
+
 TEST(storing_string, toString)
 {
     cStringVector tested("alma, korte, banan, citrom, eper, alma", ", ", false);
